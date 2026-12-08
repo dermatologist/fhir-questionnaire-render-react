@@ -1,24 +1,77 @@
-# fhir-questionnaire-render-react  using [FHIRFormJS](https://github.com/dermatologist/fhirformjs)
+# FHIR Questionnaire Renderer
 
-[![forthebadge](https://forthebadge.com/images/badges/made-with-javascript.svg)](https://github.com/dermatologist/fhir-questionnaire-render-react)
-[![Build](https://github.com/dermatologist/fhir-questionnaire-render-react/workflows/CI/badge.svg)](https://nuchange.ca)
+A modern React application demonstrating how to render [FHIR Questionnaires](https://hl7.org/fhir/R4/questionnaire.html) using [FHIRFormJS](https://github.com/dermatologist/fhirformjs) and [React JSON Schema Form](https://rjsf-team.github.io/react-jsonschema-form/).
 
 ## About
-This is an example React app that demonstrates the use of [FHIRFormJS](https://github.com/dermatologist/fhirformjs) to render a *FHIR Questionnaire* as a form. A JSON editor is added for real-time editing of the *Questionnaire*.The Submission is a *FHIR QuestionnaireResponse* to any FHIR compliant server. You may spin up a FHIR server using [this repo](https://github.com/dermatologist/fhirql).
 
-## Contributor(s)
-* [Bell Eapen](https://nuchange.ca) | [![Twitter Follow](https://img.shields.io/twitter/follow/beapen?style=social)](https://twitter.com/beapen)
+- **[FHIRFormJS](https://github.com/dermatologist/fhirformjs) Works on any FHIR R4 Questionnaire resource**
 
-## Demo
+This *demo* renders the official [HL7 FHIR R4 PHQ-9 Questionnaire](https://hl7.org/fhir/R4/questionnaire-cqf-example.json.html) from [HL7 FHIR Example](https://hl7.org/fhir/R4/questionnaire-cqf-example.json). The application:
 
-[![fhirformjs](https://github.com/dermatologist/fhir-questionnaire-render-react/blob/develop/notes/fhirformjs-2.gif)](https://github.com/dermatologist/fhir-questionnaire-render-react/blob/develop/notes/fhirformjs-2.gif)
+- Converts FHIR Questionnaire resources to JSON Schema using [FHIRFormJS 2.0](https://github.com/dermatologist/fhirformjs)
+- Renders interactive forms with React JSON Schema Form
+- Resolves answer ValueSets locally for offline operation
+- Generates FHIR QuestionnaireResponse on submission
+- Renders in real-time as you type.
 
-### This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Demo Screenshot
 
-## Use
+![PHQ-9 Questionnaire Demo](./notes/phq9-demo.png)
 
-```
-npm install
+_The rendered PHQ-9 questionnaire with all 9 questions and answer choices. Renders in real-time as you type._
+
+## Quick Start
+
+```bash
+# Install dependencies (requires Node 18+)
+npm ci
+
+# Start development server
 npm start
+
+# Run tests
+npm test -- --watchAll=false
+
+# Build for production
+npm run build
 ```
-* See src/App.js for FHIRFormJS usage example.
+
+Open [http://localhost:3000](http://localhost:3000) to view the app.
+
+## Example Questionnaire
+
+The default example uses the [HL7 FHIR R4 PHQ-9 Questionnaire](https://hl7.org/fhir/R4/questionnaire-cqf-example.json.html), which includes:
+
+- 9 choice questions assessing depression symptoms
+- Answer options from LOINC ValueSet LL358-3 (Not at all, Several days, More than half the days, Nearly every day)
+- CQF expression metadata for total score calculation (displayed but not evaluated)
+
+The questionnaire is fetched directly from the [HL7 online resource](https://hl7.org/fhir/R4/questionnaire-cqf-example.json) on application startup, ensuring you always have the latest official version.
+
+## Architecture
+
+- **React 18** with Create React App for stable build tooling
+- **FHIRFormJS 2.0** for FHIR Questionnaire to JSON Schema conversion
+- **@rjsf/core 5.x** for form rendering with AJV8 validation
+- **Jest** and **React Testing Library** for testing
+- **Local ValueSet resolver** for answer choice expansion
+
+## Key Features
+
+- ✅ Full FHIR R4 Questionnaire support
+- ✅ Fetches questionnaire from official HL7 online resource
+- ✅ Local ValueSet resolution for answer choices
+- ✅ QuestionnaireResponse generation on submit
+- ✅ Responsive, accessible UI
+- ✅ Loading and error state handling
+
+## Learn More
+
+- [FHIRFormJS Documentation](https://github.com/dermatologist/fhirformjs)
+- [React JSON Schema Form Docs](https://rjsf-team.github.io/react-jsonschema-form/)
+- [FHIR Questionnaire Resource](https://hl7.org/fhir/R4/questionnaire.html)
+- [FHIR QuestionnaireResponse Resource](https://hl7.org/fhir/R4/questionnaireresponse.html)
+
+## Author
+
+[Bell Eapen](https://nuchange.ca)

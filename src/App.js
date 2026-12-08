@@ -1,59 +1,121 @@
-import React, { useState} from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Form from "@rjsf/core";
-// import axios from 'axios';
-import { FhirJsonForm, FhirJsonResp } from 'fhirformjs'
-import { TestQuestionnaire1 } from './testQuestionnaire1';
-import { JsonEditor as Editor } from 'jsoneditor-react';
-import 'jsoneditor-react/es/editor.min.css';
-import logo from './logo.svg';
+import AjvValidator from '@rjsf/validator-ajv8';
+import { FhirJsonForm, FhirJsonResp } from 'fhirformjs';
+import { valueSetResolver } from './valueset-resolver';
 import './App.css';
 
+const HL7_PHQ9_URL = 'https://hl7.org/fhir/R4/questionnaire-cqf-example.json';
+
 function App() {
-  const [schemaState, setData] = useState(TestQuestionnaire1);
+  const [questionnaire, setQuestionnaire] = useState(null);
+  const [formData] = useState({});
+  const [response, setResponse] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // You may be fetching data from an endpoint as below
+  // Fetch questionnaire from HL7 online resource
+  useEffect(() => {
+    const fetchQuestionnaire = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(HL7_PHQ9_URL);
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        const data = await res.json();
+        setQuestionnaire(data);
+        setError(null);
+      } catch (err) {
+        setError(err.message);
+        console.error('Failed to fetch PHQ-9 questionnaire:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  /*
-  useEffect(() => { 
-    async function fetchData() {
-      // You can await here
-      const result = await axios.get(
-        'https://www.hl7.org/fhir/questionnaire-example-f201-lifelines.json',
-      );
-      // ...
-      setData(JSON.parse(FhirJsonForm(result.data)));
-      console.log(schema)
+    fetchQuestionnaire();
+  }, []);
+
+  // Convert questionnaire to JSON Schema once per change
+  const fhirForm = useMemo(() => {
+    if (!questionnaire) {
+      return { schema: null, uiSchema: null, model: null };
     }
-    fetchData();
-  
-    // const schema = JSON.parse(FhirJsonForm(data))
+    return FhirJsonForm(questionnaire, { valueSetResolver });
+  }, [questionnaire]);
 
-  }, [schema]);
-  */
+  const { schema, uiSchema, model } = fhirForm || {};
 
-  let formData = {}
-  let respData = {}
-  function handleSubmit(data){
-    respData = FhirJsonResp(FhirJsonForm(schemaState).model, data)
-    console.log(respData)
-  }
-  function handleChange(data) {
-    setData(data)  // You may like to save the edited form to your FHIR server
-  }
+  const handleSubmit = (e) => {
+    const respData = FhirJsonResp(model, e.formData, schema);
+    setResponse(respData);
+    console.log('QuestionnaireResponse:', JSON.stringify(respData, null, 2));
+  };
+
+  const handleQuestionnaireChange = (newQuestionnaire) => {
+    setQuestionnaire(newQuestionnaire);
+    setResponse(null);
+  };
+
   return (
     <div className="App">
       <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <Form schema={FhirJsonForm(schemaState).schema} 
-          uiSchema={FhirJsonForm(schemaState).uiSchema}
-        formData={formData}
-        onSubmit={e => handleSubmit(e.formData)}
-        />
-        <h2>Edit FHIR Questionnaire below (Change IDs if you duplicate an element)</h2>
-        <Editor
-          value={schemaState}
-          onChange={e => handleChange(e)}
-        />
+        <h1>FHIR Questionnaire Renderer</h1>
+        <p>
+          Example: <a href="https://hl7.org/fhir/R4/questionnaire-cqf-example.json.html" target="_blank" rel="noopener noreferrer">
+            HL7 FHIR R4 PHQ-9 Questionnaire
+          </a>
+        </p>
+
+        {loading && <p>Loading questionnaire...</p>}
+        {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+
+        {questionnaire && !loading && !error && (
+          <>
+            <h1>{questionnaire.title || 'FHIR Questionnaire'}</h1>
+
+            <div className="form-container">
+              <h2>Questionnaire</h2>
+              <Form
+                schema={schema}
+                uiSchema={uiSchema}
+                validator={AjvValidator}
+                formData={formData}
+                onSubmit={handleSubmit}
+              >
+                <button type="submit">Submit</button>
+              </Form>
+            </div>
+
+            {response && (
+              <div className="response-container">
+                <h2>QuestionnaireResponse</h2>
+                <pre>{JSON.stringify(response, null, 2)}</pre>
+              </div>
+            )}
+
+            <div className="editor-container">
+              <h2>Edit Questionnaire JSON</h2>
+              <p className="editor-note">
+                Edit the questionnaire JSON below to customize the form:
+              </p>
+              <textarea
+                className="json-editor"
+                value={JSON.stringify(questionnaire, null, 2)}
+                onChange={(e) => {
+                  try {
+                    const parsed = JSON.parse(e.target.value);
+                    handleQuestionnaireChange(parsed);
+                  } catch (err) {
+                    console.error('Invalid JSON:', err);
+                  }
+                }}
+                rows={20}
+              />
+            </div>
+          </>
+        )}
       </header>
     </div>
   );
