@@ -20,20 +20,20 @@ _The rendered PHQ-9 questionnaire with all 9 questions and answer choices._
 ## Quick Start
 
 ```bash
-# Install dependencies (requires Node 24+)
+# Install dependencies (requires Node 18+)
 npm ci
 
 # Start development server
-npm run dev
+npm start
 
 # Run tests
-npm test
+npm test -- --watchAll=false
 
 # Build for production
 npm run build
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to view the app.
+Open [http://localhost:3000](http://localhost:3000) to view the app.
 
 ## Example Questionnaire
 
@@ -47,10 +47,10 @@ The questionnaire JSON is bundled locally in `src/phq9-questionnaire.js` for rel
 
 ## Architecture
 
-- **React 19** with Vite for modern build tooling
+- **React 18** with Create React App for stable build tooling
 - **FHIRFormJS 2.0** for FHIR Questionnaire to JSON Schema conversion
-- **@rjsf/core 6.x** for form rendering with AJV8 validation
-- **Vitest** and **React Testing Library** for testing
+- **@rjsf/core 5.x** for form rendering with AJV8 validation
+- **Jest** and **React Testing Library** for testing
 - **Local ValueSet resolver** for answer choice expansion
 
 ## Key Features
