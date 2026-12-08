@@ -9,7 +9,7 @@ const HL7_PHQ9_URL = 'https://hl7.org/fhir/R4/questionnaire-cqf-example.json';
 
 function App() {
   const [questionnaire, setQuestionnaire] = useState(null);
-  const [formData, setFormData] = useState({});
+  const [formData] = useState({});
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
