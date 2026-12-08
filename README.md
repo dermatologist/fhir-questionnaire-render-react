@@ -43,7 +43,7 @@ The default example uses the [HL7 FHIR R4 PHQ-9 Questionnaire](https://hl7.org/f
 - Answer options from LOINC ValueSet LL358-3 (Not at all, Several days, More than half the days, Nearly every day)
 - CQF expression metadata for total score calculation (displayed but not evaluated)
 
-The questionnaire JSON is bundled locally in `src/phq9-questionnaire.js` for reliable offline operation.
+The questionnaire is fetched directly from the [HL7 online resource](https://hl7.org/fhir/R4/questionnaire-cqf-example.json) on application startup, ensuring you always have the latest official version.
 
 ## Architecture
 
@@ -56,10 +56,11 @@ The questionnaire JSON is bundled locally in `src/phq9-questionnaire.js` for rel
 ## Key Features
 
 - ✅ Full FHIR R4 Questionnaire support
-- ✅ Local ValueSet resolution (no external API calls)
+- ✅ Fetches questionnaire from official HL7 online resource
+- ✅ Local ValueSet resolution for answer choices
 - ✅ QuestionnaireResponse generation on submit
 - ✅ Responsive, accessible UI
-- ✅ Modern React hooks and memoization
+- ✅ Loading and error state handling
 
 ## Learn More
 
