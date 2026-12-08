@@ -4,18 +4,21 @@ A modern React application demonstrating how to render [FHIR Questionnaires](htt
 
 ## About
 
-This demo renders the official [HL7 FHIR R4 PHQ-9 Questionnaire](https://hl7.org/fhir/R4/questionnaire-cqf-example.json.html) — a widely-used depression screening tool. The application:
+- **[FHIRFormJS](https://github.com/dermatologist/fhirformjs) Works on any FHIR R4 Questionnaire resource**
 
-- Converts FHIR Questionnaire resources to JSON Schema using FHIRFormJS 2.0
+This *demo* renders the official [HL7 FHIR R4 PHQ-9 Questionnaire](https://hl7.org/fhir/R4/questionnaire-cqf-example.json.html) from [HL7 FHIR Example](https://hl7.org/fhir/R4/questionnaire-cqf-example.json). The application:
+
+- Converts FHIR Questionnaire resources to JSON Schema using [FHIRFormJS 2.0](https://github.com/dermatologist/fhirformjs)
 - Renders interactive forms with React JSON Schema Form
 - Resolves answer ValueSets locally for offline operation
 - Generates FHIR QuestionnaireResponse on submission
+- Renders in real-time as you type.
 
 ## Demo Screenshot
 
 ![PHQ-9 Questionnaire Demo](./notes/phq9-demo.png)
 
-_The rendered PHQ-9 questionnaire with all 9 questions and answer choices._
+_The rendered PHQ-9 questionnaire with all 9 questions and answer choices. Renders in real-time as you type._
 
 ## Quick Start
 
