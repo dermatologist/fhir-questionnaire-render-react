@@ -98,9 +98,21 @@ function App() {
             <div className="editor-container">
               <h2>Edit Questionnaire JSON</h2>
               <p className="editor-note">
-                Note: JSON editor removed for simplicity. The questionnaire is fetched from{' '}
-                <a href={HL7_PHQ9_URL} target="_blank" rel="noopener noreferrer">HL7 online resource</a>.
+                Edit the questionnaire JSON below to customize the form:
               </p>
+              <textarea
+                className="json-editor"
+                value={JSON.stringify(questionnaire, null, 2)}
+                onChange={(e) => {
+                  try {
+                    const parsed = JSON.parse(e.target.value);
+                    handleQuestionnaireChange(parsed);
+                  } catch (err) {
+                    console.error('Invalid JSON:', err);
+                  }
+                }}
+                rows={20}
+              />
             </div>
           </>
         )}

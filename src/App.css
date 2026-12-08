@@ -129,6 +129,30 @@ h1:has(+ .form-container) {
   text-decoration: underline;
 }
 
+/* JSON Editor Styling */
+.json-editor {
+  width: 100%;
+  min-height: 400px;
+  padding: 1.5rem;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fafafa;
+  color: #1f2937;
+  resize: vertical;
+  transition: all 0.2s;
+  margin-top: 1rem;
+}
+
+.json-editor:focus {
+  outline: none;
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
 button[type="submit"] {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
