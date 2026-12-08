@@ -15,28 +15,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Begin CI...
-        uses: actions/checkout@v2
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Use Node 12
-        uses: actions/setup-node@v1
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 12.x
+          node-version: "18"
+          cache: "npm"
 
-      - name: Use cached node_modules
-        uses: actions/cache@v1
+      - name: Cache node_modules
+        uses: actions/cache@v4
         with:
           path: node_modules
-          key: nodeModules-${{ hashFiles('**/package-lock.lock') }}
+          key: nodeModules-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
             nodeModules-
 
       - name: Install dependencies
-        run: npm install
-        env:
-          CI: true
+        run: npm ci
 
-      - name: Test
-        run: npm test
-        env:
-          CI: true
+      - name: Run tests
+        run: npm test -- --watchAll=false
+
+      - name: Build
+        run: npm run build

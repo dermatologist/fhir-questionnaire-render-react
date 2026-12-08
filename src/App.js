@@ -1,59 +1,70 @@
-import React, { useState} from 'react';
+import React, { useState, useMemo } from 'react';
 import Form from "@rjsf/core";
-// import axios from 'axios';
-import { FhirJsonForm, FhirJsonResp } from 'fhirformjs'
-import { TestQuestionnaire1 } from './testQuestionnaire1';
-import { JsonEditor as Editor } from 'jsoneditor-react';
-import 'jsoneditor-react/es/editor.min.css';
-import logo from './logo.svg';
+import AjvValidator from '@rjsf/validator-ajv8';
+import { FhirJsonForm, FhirJsonResp } from 'fhirformjs';
+import { PHQ9Questionnaire } from './phq9-questionnaire';
+import { valueSetResolver } from './valueset-resolver';
 import './App.css';
 
 function App() {
-  const [schemaState, setData] = useState(TestQuestionnaire1);
+  const [questionnaire, setQuestionnaire] = useState(PHQ9Questionnaire);
+  const [formData, setFormData] = useState({});
+  const [response, setResponse] = useState(null);
 
-  // You may be fetching data from an endpoint as below
+  // Convert questionnaire to JSON Schema once per change
+  const fhirForm = useMemo(() => {
+    return FhirJsonForm(questionnaire, { valueSetResolver });
+  }, [questionnaire]);
 
-  /*
-  useEffect(() => { 
-    async function fetchData() {
-      // You can await here
-      const result = await axios.get(
-        'https://www.hl7.org/fhir/questionnaire-example-f201-lifelines.json',
-      );
-      // ...
-      setData(JSON.parse(FhirJsonForm(result.data)));
-      console.log(schema)
-    }
-    fetchData();
-  
-    // const schema = JSON.parse(FhirJsonForm(data))
+  const { schema, uiSchema, model } = fhirForm;
 
-  }, [schema]);
-  */
+  const handleSubmit = (e) => {
+    const respData = FhirJsonResp(model, e.formData, schema);
+    setResponse(respData);
+    console.log('QuestionnaireResponse:', JSON.stringify(respData, null, 2));
+  };
 
-  let formData = {}
-  let respData = {}
-  function handleSubmit(data){
-    respData = FhirJsonResp(FhirJsonForm(schemaState).model, data)
-    console.log(respData)
-  }
-  function handleChange(data) {
-    setData(data)  // You may like to save the edited form to your FHIR server
-  }
+  const handleQuestionnaireChange = (newQuestionnaire) => {
+    setQuestionnaire(newQuestionnaire);
+    setResponse(null);
+  };
+
   return (
     <div className="App">
       <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <Form schema={FhirJsonForm(schemaState).schema} 
-          uiSchema={FhirJsonForm(schemaState).uiSchema}
-        formData={formData}
-        onSubmit={e => handleSubmit(e.formData)}
-        />
-        <h2>Edit FHIR Questionnaire below (Change IDs if you duplicate an element)</h2>
-        <Editor
-          value={schemaState}
-          onChange={e => handleChange(e)}
-        />
+        <h1>{questionnaire.title || 'FHIR Questionnaire'}</h1>
+        <p>
+          Example: <a href="https://hl7.org/fhir/R4/questionnaire-cqf-example.json.html" target="_blank" rel="noopener noreferrer">
+            HL7 FHIR R4 PHQ-9 Questionnaire
+          </a>
+        </p>
+
+        <div className="form-container">
+          <h2>Questionnaire</h2>
+          <Form
+            schema={schema}
+            uiSchema={uiSchema}
+            validator={AjvValidator}
+            formData={formData}
+            onSubmit={handleSubmit}
+          >
+            <button type="submit">Submit</button>
+          </Form>
+        </div>
+
+        {response && (
+          <div className="response-container">
+            <h2>QuestionnaireResponse</h2>
+            <pre>{JSON.stringify(response, null, 2)}</pre>
+          </div>
+        )}
+
+        <div className="editor-container">
+          <h2>Edit Questionnaire JSON</h2>
+          <p className="editor-note">
+            Note: JSON editor removed for simplicity. Use a code editor to modify src/phq9-questionnaire.js
+          </p>
+        </div>
       </header>
     </div>
   );
